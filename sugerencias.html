@@ -18,14 +18,14 @@
 
   <header class="navbar">
     <div class="nav-container">
-      <a href="index.html" class="brand">
+      <a href="/" class="brand">
         <img src="logo.png" alt="Logo Pandas Rojos">
         <span class="brand-title">PANDAS ROJOS</span>
       </a>
       <nav class="nav-links">
-        <a href="index.html">Inicio</a>
-        <a href="ideas.html">💡 Nuestras Ideas</a>
-        <a href="sugerencias.html" class="active">Sugerencias</a>
+        <a href="/">Inicio</a>
+        <a href="/ideas">💡 Nuestras Ideas</a>
+        <a href="/sugerencias" class="active">Sugerencias</a>
       </nav>
     </div>
   </header>
@@ -44,8 +44,9 @@
           <input 
             type="text" 
             id="studentName" 
+            name="Nombre_o_Curso"
             class="form-control" 
-            placeholder="Ej: 1° E / Anónimo"
+            placeholder="Ej: 1° Medio / Anónimo"
           >
         </div>
 
@@ -53,6 +54,7 @@
           <label for="suggestionText">Tu idea o propuesta para el establecimiento</label>
           <textarea 
             id="suggestionText" 
+            name="Sugerencia"
             class="form-control" 
             placeholder="Escribe aquí tu sugerencia con el mayor detalle posible..." 
             required
@@ -64,9 +66,7 @@
           <span id="btnText">Enviar sugerencia</span>
         </button>
 
-        <div id="statusFeedback" class="status-feedback">
-          ✅ <strong>¡Sugerencia enviada con éxito!</strong> Muchas gracias por aportar tu idea para mejorar nuestra comunidad.
-        </div>
+        <div id="statusFeedback" class="status-feedback"></div>
       </form>
     </section>
   </main>
@@ -87,31 +87,65 @@
     const suggestionText = document.getElementById('suggestionText');
     const studentName = document.getElementById('studentName');
 
-    form.addEventListener('submit', function(e) {
+    form.addEventListener('submit', async function(e) {
       e.preventDefault();
 
       if (!suggestionText.value.trim()) return;
 
-      // Estado 1: Enviando
       statusFeedback.style.display = 'none';
       submitBtn.classList.remove('sent');
       submitBtn.classList.add('sending');
       btnText.textContent = 'Enviando...';
 
-      setTimeout(() => {
+      const payload = {
+        _subject: '💡 Nueva Sugerencia Web - Pandas Rojos',
+        _template: 'table',
+        _captcha: 'false',
+        'Nombre o Curso': studentName.value.trim() || 'Anónimo',
+        'Sugerencia': suggestionText.value.trim()
+      };
+
+      try {
+        const response = await fetch('https://formsubmit.co/ajax/sugerencias.pandasrojos@gmail.com', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'Accept': 'application/json'
+          },
+          body: JSON.stringify(payload)
+        });
+
+        if (response.ok) {
+          submitBtn.classList.remove('sending');
+          submitBtn.classList.add('sent');
+          btnText.textContent = '✓ ¡Enviado!';
+          
+          statusFeedback.style.background = 'rgba(16, 185, 129, 0.12)';
+          statusFeedback.style.borderColor = 'rgba(52, 211, 153, 0.35)';
+          statusFeedback.style.color = '#a7f3d0';
+          statusFeedback.innerHTML = '✅ <strong>¡Sugerencia enviada con éxito!</strong> Muchas gracias por aportar tu idea para mejorar nuestra comunidad.';
+          statusFeedback.style.display = 'block';
+
+          suggestionText.value = '';
+          studentName.value = '';
+
+          setTimeout(() => {
+            submitBtn.classList.remove('sent');
+            btnText.textContent = 'Enviar sugerencia';
+          }, 4000);
+        } else {
+          throw new Error('Error en el envío');
+        }
+      } catch (error) {
         submitBtn.classList.remove('sending');
-        submitBtn.classList.add('sent');
-        btnText.textContent = '✓ ¡Enviado!';
+        btnText.textContent = 'Enviar sugerencia';
+
+        statusFeedback.style.background = 'rgba(239, 68, 68, 0.12)';
+        statusFeedback.style.borderColor = 'rgba(248, 113, 113, 0.35)';
+        statusFeedback.style.color = '#fecaca';
+        statusFeedback.innerHTML = '⚠️ <strong>Hubo un problema al enviar.</strong> Revisa tu conexión e inténtalo nuevamente.';
         statusFeedback.style.display = 'block';
-
-        suggestionText.value = '';
-        studentName.value = '';
-
-        setTimeout(() => {
-          submitBtn.classList.remove('sent');
-          btnText.textContent = 'Enviar sugerencia';
-        }, 4000);
-      }, 1200);
+      }
     });
   </script>
 
