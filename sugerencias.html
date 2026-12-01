@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Envía tus Sugerencias | Pandas Rojos</title>
+  <meta name="description" content="Comparte tus ideas y sugerencias con Pandas Rojos para mejorar nuestra comunidad estudiantil.">
+  
+  <link rel="icon" type="image/png" href="logo.png">
+  <link rel="apple-touch-icon" href="logo.png">
+  <meta property="og:title" content="Envía tus Sugerencias | Pandas Rojos">
+  <meta property="og:description" content="Ayúdanos a mejorar nuestra comunidad. Envíanos tu idea para evaluarla.">
+  <meta property="og:image" content="logo.png">
+
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+  <header class="navbar">
+    <div class="nav-container">
+      <a href="index.html" class="brand">
+        <img src="logo.png" alt="Logo Pandas Rojos">
+        <span class="brand-title">PANDAS ROJOS</span>
+      </a>
+      <nav class="nav-links">
+        <a href="index.html">Inicio</a>
+        <a href="ideas.html">💡 Nuestras Ideas</a>
+        <a href="sugerencias.html" class="active">Sugerencias</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <section class="section-header">
+      <span class="badge-campaign">Participación Abierta</span>
+      <h2>Envía tus Sugerencias</h2>
+      <p>Queremos escucharte para analizar si podemos realizar tu idea e integrarla a nuestro plan de trabajo. Ayúdanos a mejorar nuestra comunidad construyendo soluciones entre todos.</p>
+    </section>
+
+    <section class="suggestion-box">
+      <form id="suggestionForm">
+        <div class="form-group">
+          <label for="studentName">Tu nombre o curso (opcional)</label>
+          <input 
+            type="text" 
+            id="studentName" 
+            class="form-control" 
+            placeholder="Ej: 1° E / Anónimo"
+          >
+        </div>
+
+        <div class="form-group">
+          <label for="suggestionText">Tu idea o propuesta para el establecimiento</label>
+          <textarea 
+            id="suggestionText" 
+            class="form-control" 
+            placeholder="Escribe aquí tu sugerencia con el mayor detalle posible..." 
+            required
+          ></textarea>
+        </div>
+
+        <button type="submit" id="submitBtn" class="btn-neon btn-submit">
+          <span class="spinner" id="btnSpinner"></span>
+          <span id="btnText">Enviar sugerencia</span>
+        </button>
+
+        <div id="statusFeedback" class="status-feedback">
+          ✅ <strong>¡Sugerencia enviada con éxito!</strong> Muchas gracias por aportar tu idea para mejorar nuestra comunidad.
+        </div>
+      </form>
+    </section>
+  </main>
+
+  <footer>
+    <div class="footer-brand">
+      <img src="logo.png" alt="Logo Pandas Rojos">
+      <span>Pandas Rojos</span>
+    </div>
+    <p>Te ayudaremos a que los estudios sean más entretenidos.</p>
+  </footer>
+
+  <script>
+    const form = document.getElementById('suggestionForm');
+    const submitBtn = document.getElementById('submitBtn');
+    const btnText = document.getElementById('btnText');
+    const statusFeedback = document.getElementById('statusFeedback');
+    const suggestionText = document.getElementById('suggestionText');
+    const studentName = document.getElementById('studentName');
+
+    form.addEventListener('submit', function(e) {
+      e.preventDefault();
+
+      if (!suggestionText.value.trim()) return;
+
+      // Estado 1: Enviando
+      statusFeedback.style.display = 'none';
+      submitBtn.classList.remove('sent');
+      submitBtn.classList.add('sending');
+      btnText.textContent = 'Enviando...';
+
+      setTimeout(() => {
+        submitBtn.classList.remove('sending');
+        submitBtn.classList.add('sent');
+        btnText.textContent = '✓ ¡Enviado!';
+        statusFeedback.style.display = 'block';
+
+        suggestionText.value = '';
+        studentName.value = '';
+
+        setTimeout(() => {
+          submitBtn.classList.remove('sent');
+          btnText.textContent = 'Enviar sugerencia';
+        }, 4000);
+      }, 1200);
+    });
+  </script>
+
+</body>
+</html>
